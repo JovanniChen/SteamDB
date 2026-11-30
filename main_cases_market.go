@@ -61,7 +61,7 @@ func TestGetSteamRate(accountIndex int) {
 		countryCode := v.Code
 		countryName := v.Name
 		steamCurrencyID := v.SteamCurrencyID
-		resp, err = client.GetMarketListings(440, "Specialized Killstreak L'Etranger Kit Fabricator", start, count, countryCode, "schinese", steamCurrencyID)
+		resp, err = client.GetMarketListings(440, "Specialized Killstreak Market Gardener Kit Fabricator", start, count, countryCode, "schinese", steamCurrencyID)
 		if err != nil {
 			Logger.Error(err)
 			return
@@ -74,7 +74,7 @@ func TestGetSteamRate(accountIndex int) {
 
 		Logger.Infof("起始位置: %d, 每页大小: %d, 总数量: %d", resp.Start, resp.PageSize, resp.TotalCount)
 		for _, item := range resp.Items {
-			if item.AssetID == "16958482695" {
+			if item.AssetID == "17052281282" {
 				// Logger.Infof("AssetID: %s, ListingID: %s, Price: %d, Fee: %d, ConvertedPrice: %d, ConvertedFee: %d, ConvertedSteamFee: %d, ConvertedPublisherFee: %d, ConvertedPricePerUnit: %d",
 				// 	item.AssetID, item.ListingID, item.Price, item.Fee, item.ConvertedPrice, item.ConvertedFee, item.ConvertedSteamFee, item.ConvertedPublisherFee, item.ConvertedPricePerUnit)
 				ratios = append(ratios, ratio{code: countryName, ratio: fmt.Sprintf("%.08f", float64(item.Price)/float64(item.ConvertedPrice))})
@@ -165,8 +165,9 @@ func TestGetNewMarketListings(accountIndex int) {
 		return
 	}
 
-	min, max := 1000000, 1200000
-	priceFilter := Model.MarketListingPriceFilter{Currency: 23, Min: &min, Max: &max}
+	min, max := 150000, 1200000
+	priceFilter := Model.MarketListingPriceFilter{Currency: 3, Min: &min, Max: &max}
+	priceFilter = Model.MarketListingPriceFilter{Currency: 3, Min: &min}
 	response, err := client.GetNewMarketListings(440, "Specialized Killstreak Tribalman's Shiv Kit Fabricator", 0, priceFilter)
 	if err != nil {
 		Logger.Error(err)

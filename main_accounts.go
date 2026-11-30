@@ -64,6 +64,7 @@ var accounts = []Account{
 	{Username: "dhpml02258", Password: "xDsaRKETDUzL", SharedSecret: "sCugDVj/TgypXvdtft9GmKnC6/c="},        // [60]
 	{Username: "fyhetosfnd", Password: "Psrs475WhG9U3X9q", SharedSecret: "5942VrOxm6mE8J2rxO3VQGuwJiM="},    // [61]
 	{Username: "cykal73992", Password: "w6tvMVj4EpzK9ae7", SharedSecret: "F8dfEuYw0/1JKkBirCCBuUrUQn0="},    // [62]
+	{Username: "wdhcsnkf3220", Password: "iMbQpyyn2tcUF7EN", SharedSecret: "j2qDVJou1NtKktMSj//DreAP2j8="},  // [63]
 }
 
 type Account struct {
