@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/JovanniChen/SteamDB/Steam/Constants"
 	"github.com/JovanniChen/SteamDB/Steam/Errors"
@@ -244,15 +245,69 @@ func (d *Dao) getRSA(username string) (*Model.SteamPublicKey, error) {
 	return spk, nil
 }
 
+// 轮询认证会话的超时与间隔控制参数
+const (
+	pollTimeout       = 60 * time.Second // 整体轮询超时时间
+	pollMinInterval   = 1 * time.Second  // 单次轮询的最小间隔
+	pollMaxInterval   = 5 * time.Second  // 单次轮询的最大间隔（退避上限）
+	pollDefaultPeriod = 1 * time.Second  // 服务端未下发 interval 时使用的默认间隔
+)
+
 // pollAuthSessionStatus 轮询身份验证会话状态
-// 在登录过程中定期检查认证状态，等待用户完成双因素认证等步骤
+// 提交验证码后，Steam 侧需要一段时间结算，因此必须反复轮询直到拿到令牌或超时。
 // 参数：
 //
 //	clientId - 客户端ID
 //	requestId - 请求ID字节数组
+//	interval - 服务端建议的轮询间隔（秒），<= 0 时使用默认值
 //
 // 返回值：认证状态响应和可能的错误
-func (d *Dao) pollAuthSessionStatus(clientId uint64, requestId []byte) (*Protoc.PollAuthSessionStatusReceive, error) {
+func (d *Dao) pollAuthSessionStatus(clientId uint64, requestId []byte, interval float32) (*Protoc.PollAuthSessionStatusReceive, error) {
+	// 计算轮询间隔，服务端下发值优先，并限制在合理区间内
+	period := pollDefaultPeriod
+	if interval > 0 {
+		period = time.Duration(float64(interval) * float64(time.Second))
+	}
+	if period < pollMinInterval {
+		period = pollMinInterval
+	}
+	if period > pollMaxInterval {
+		period = pollMaxInterval
+	}
+
+	deadline := time.Now().Add(pollTimeout)
+	var lastResult int
+	attempt := 0
+
+	for {
+		attempt++
+
+		credentialsReceive, result, err := d.pollAuthSessionStatusOnce(clientId, requestId)
+		if err != nil {
+			return nil, err
+		}
+		if credentialsReceive != nil {
+			Logger.Infof("pollAuthSessionStatus 第 %d 次轮询成功", attempt)
+			return credentialsReceive, nil
+		}
+		lastResult = result
+
+		// 尚未就绪时记录一次，便于观察首次登录（新设备）的等待行为
+		Logger.Infof("pollAuthSessionStatus 第 %d 次未就绪 (x_eresult=%d)，%s 后重试", attempt, result, period)
+
+		if !time.Now().Add(period).Before(deadline) {
+			return nil, Errors.Error(fmt.Sprintf(
+				"pollAuthSessionStatus: 轮询超时(%s)，共尝试 %d 次，最后一次 x_eresult=%d",
+				pollTimeout, attempt, lastResult))
+		}
+
+		time.Sleep(period)
+	}
+}
+
+// pollAuthSessionStatusOnce 执行单次轮询
+// 返回 (令牌, 0, nil) 表示成功；返回 (nil, x_eresult, nil) 表示服务端尚未就绪，可继续轮询。
+func (d *Dao) pollAuthSessionStatusOnce(clientId uint64, requestId []byte) (*Protoc.PollAuthSessionStatusReceive, int, error) {
 	// 构建轮询请求数据
 	loginData := &Protoc.PollAuthSessionStatusSend{
 		ClientId:  clientId,
@@ -262,7 +317,7 @@ func (d *Dao) pollAuthSessionStatus(clientId uint64, requestId []byte) (*Protoc.
 	// 序列化请求数据
 	data, err := proto.Marshal(loginData)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 
 	// 构建POST请求参数
@@ -272,42 +327,45 @@ func (d *Dao) pollAuthSessionStatus(clientId uint64, requestId []byte) (*Protoc.
 	// 创建HTTP POST请求
 	req, err := d.NewRequest("POST", Constants.PollAuthSessionStatus, strings.NewReader(params.Encode()))
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 
 	// 发送请求并获取响应
 	resp, err := d.RetryRequest(Constants.Tries, req)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer resp.Body.Close()
 
 	// 检查响应状态码
 	if resp.StatusCode != 200 {
-		return nil, Errors.ResponseError(resp.StatusCode)
+		return nil, 0, Errors.ResponseError(resp.StatusCode)
 	}
 
 	// 获取Steam的响应结果代码
 	eresult := resp.Header.Get("x-eresult")
 	result, _ := strconv.Atoi(eresult)
 
-	// 根据结果代码处理不同情况
 	switch result {
 	case 1: // 成功状态
 		credentialsReceive := &Protoc.PollAuthSessionStatusReceive{}
 		buf := new(bytes.Buffer)
 		if _, err = buf.ReadFrom(resp.Body); err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 
-		// 使用重试机制解析protobuf
 		if err = protoUnmarshalWithRetry(buf.Bytes(), credentialsReceive, "pollAuthSessionStatus", 3); err != nil {
-			return nil, err
+			return nil, 0, err
 		}
-		return credentialsReceive, nil
+		return credentialsReceive, result, nil
+	case 0, 2, 27: // 尚未完成：无结果 / 失败待重试 / 仍在等待用户确认
+		return nil, result, nil
+	default:
+		// 其余结果码表示确定性失败，继续轮询没有意义
+		return nil, result, Errors.Error("pollAuthSessionStatus: 登录被拒绝，x_eresult=" + eresult)
 	}
-	return nil, Errors.Unavailable()
 }
+
 
 // ajaxRefresh 刷新 仅用来获取steam ak_bmsc
 func (d *Dao) ajaxRefresh() (*Model.RefreshResponse, error) {
@@ -456,8 +514,8 @@ func (d *Dao) AutoLogin(url, nonce, auth string, steamID uint64, reDir string) (
 }
 
 // afterVerificationLogin 最后一步校验登录
-func (d *Dao) afterVerificationLogin(clientId, steamId uint64, requestId []byte) error {
-	sessionStatusReceive, err := d.pollAuthSessionStatus(clientId, requestId)
+func (d *Dao) afterVerificationLogin(clientId, steamId uint64, requestId []byte, interval float32) error {
+	sessionStatusReceive, err := d.pollAuthSessionStatus(clientId, requestId, interval)
 	if err != nil {
 		return err
 	}
@@ -552,7 +610,7 @@ func (d *Dao) submitVerificationCode(clientId uint64, steamId uint64, confirmati
 }
 
 // generateTokenCode 手机令牌校验
-func (d *Dao) generateTokenCode(clientId uint64, requestId []byte, steamId uint64, confirmationType int32, sharedSecret string) error {
+func (d *Dao) generateTokenCode(clientId uint64, requestId []byte, steamId uint64, confirmationType int32, sharedSecret string, interval float32) error {
 	stime, err := d.SteamTime()
 	if err != nil {
 		return err
@@ -562,7 +620,7 @@ func (d *Dao) generateTokenCode(clientId uint64, requestId []byte, steamId uint6
 	if err != nil {
 		return err
 	}
-	return d.afterVerificationLogin(clientId, steamId, requestId)
+	return d.afterVerificationLogin(clientId, steamId, requestId, interval)
 }
 
 // GetTokenCode 获取token Code
@@ -573,6 +631,109 @@ func (d *Dao) GetTokenCode(sharedSecret string) (string, error) {
 	}
 	code := Utils.GenerateAuthCode(sharedSecret, stime)
 	return code, nil
+}
+
+// EAuthSessionGuardType 二次验证类型枚举
+// 参考 Steam 的 EAuthSessionGuardType 定义，用于解释 allowed_confirmations
+const (
+	guardTypeNone               int32 = 1 // 无需二次验证
+	guardTypeEmailCode          int32 = 2 // 邮箱验证码
+	guardTypeDeviceCode         int32 = 3 // 手机令牌验证码（TOTP）
+	guardTypeDeviceConfirmation int32 = 4 // 手机 App 内点击确认
+	guardTypeEmailConfirmation  int32 = 5 // 邮箱内点击确认
+	guardTypeMachineToken       int32 = 6 // 机器授权令牌
+)
+
+// guardTypeName 返回验证类型的可读名称，用于日志和错误信息
+func guardTypeName(t int32) string {
+	switch t {
+	case guardTypeNone:
+		return "免验证"
+	case guardTypeEmailCode:
+		return "邮箱验证码"
+	case guardTypeDeviceCode:
+		return "手机令牌(TOTP)"
+	case guardTypeDeviceConfirmation:
+		return "手机App内确认"
+	case guardTypeEmailConfirmation:
+		return "邮箱内确认"
+	case guardTypeMachineToken:
+		return "机器授权令牌"
+	default:
+		return "未知类型(" + strconv.Itoa(int(t)) + ")"
+	}
+}
+
+// handleConfirmations 从 allowed_confirmations 中挑选可用的验证方式并执行
+// Steam 会一次性下发所有允许的验证方式，顺序不固定，必须按能力挑选而非只看第一个。
+// 选择优先级：免验证 > 手机令牌TOTP > 机器授权 > 手机/邮箱确认 > 邮箱验证码
+func (d *Dao) handleConfirmations(recv *Protoc.BeginAuthSessionViaCredentialsReceive, steamId uint64, requestId []byte, clientId uint64, sharedSecret string) error {
+	interval := recv.Interval
+
+	// 记录服务端下发的全部验证方式，便于排查
+	names := make([]string, 0, len(recv.AllowedConfirmations))
+	for _, item := range recv.AllowedConfirmations {
+		names = append(names, guardTypeName(item.ConfirmationType))
+	}
+	Logger.Infof("账号 %s 可用的二次验证方式: %v (建议轮询间隔 %.1fs)", d.credentials.Username, names, interval)
+
+	// 空列表表示服务端未要求任何二次验证，直接进入轮询
+	if len(recv.AllowedConfirmations) == 0 {
+		Logger.Infof("账号 %s 未下发二次验证方式，直接轮询登录结果", d.credentials.Username)
+		return d.afterVerificationLogin(clientId, steamId, requestId, interval)
+	}
+
+	// 按优先级挑出第一个可以处理的类型
+	for _, wanted := range []int32{
+		guardTypeNone,
+		guardTypeDeviceCode,
+		guardTypeMachineToken,
+		guardTypeDeviceConfirmation,
+		guardTypeEmailConfirmation,
+		guardTypeEmailCode,
+	} {
+		if !hasConfirmationType(recv.AllowedConfirmations, wanted) {
+			continue
+		}
+
+		switch wanted {
+		case guardTypeNone:
+			// 无需任何验证，直接完成登录
+			return d.afterVerificationLogin(clientId, steamId, requestId, interval)
+
+		case guardTypeDeviceCode:
+			// 手机令牌，用 sharedSecret 计算 TOTP
+			if len(sharedSecret) < 10 {
+				return Errors.Error("需要手机令牌验证码，但未提供可用的 sharedSecret")
+			}
+			return d.generateTokenCode(clientId, requestId, steamId, guardTypeDeviceCode, sharedSecret, interval)
+
+		case guardTypeMachineToken:
+			// 机器授权令牌由 Steam 自动校验，客户端只需继续轮询等待结果
+			return d.afterVerificationLogin(clientId, steamId, requestId, interval)
+
+		case guardTypeDeviceConfirmation:
+			return Errors.Error("需要在手机 Steam App 内点击确认登录，无法自动化完成")
+
+		case guardTypeEmailConfirmation:
+			return Errors.Error("需要在邮箱内点击确认链接，无法自动化完成")
+
+		case guardTypeEmailCode:
+			return Errors.Error("需要邮箱验证码，功能暂未实现")
+		}
+	}
+
+	return Errors.Error("未找到可用的二次验证方式，服务端下发: " + fmt.Sprint(names))
+}
+
+// hasConfirmationType 判断是否包含指定验证类型
+func hasConfirmationType(list []*Protoc.Confirmation, want int32) bool {
+	for _, item := range list {
+		if item.ConfirmationType == want {
+			return true
+		}
+	}
+	return false
 }
 
 // beginAuthSessionViaCredentials 开始处理Auth登录问题
@@ -624,25 +785,10 @@ func (d *Dao) beginAuthSessionViaCredentials(sharedSecret string) error {
 			return err
 		}
 		// 判断是否需要二次验证
-		allowedConfirmations := credentialsReceive.AllowedConfirmations
 		steamId := credentialsReceive.SteamId
 		requestId := credentialsReceive.RequestId
 		clientId := credentialsReceive.ClientId
-		for _, item := range allowedConfirmations {
-			switch item.ConfirmationType {
-			case 1: // 免校验
-				return d.afterVerificationLogin(clientId, steamId, requestId)
-			case 6: // 邮箱验证码
-				return Errors.Error("需要邮箱验证码,功能暂未实现") // 暂未实现
-			case 3: // 需要手机验证码
-				if len(sharedSecret) < 10 {
-					return Errors.Error("需要手机验证码,或者手机令牌")
-				}
-				return d.generateTokenCode(clientId, requestId, steamId, item.ConfirmationType, sharedSecret)
-			default:
-				return Errors.Unavailable()
-			}
-		}
+		return d.handleConfirmations(credentialsReceive, steamId, requestId, clientId, sharedSecret)
 	case 5:
 		return Errors.ErrWrongPassword
 	case 84:

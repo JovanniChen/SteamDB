@@ -1147,7 +1147,9 @@ func (d *Dao) ConfirmationForPutList(op string, maFileContent string) *Model.Con
 		}
 	}
 
-	queryParams, err := Utils.GenerateConfirmationQueryParams(pt.MaFile.DeviceID, pt.MaFile.IdentitySecret, pt.MaFile.Session.SteamID.String(), steamTime, "conf")
+	steamId := strconv.FormatUint(d.GetSteamID(), 10)
+
+	queryParams, err := Utils.GenerateConfirmationQueryParams(pt.MaFile.DeviceID, pt.MaFile.IdentitySecret, steamId, steamTime, "conf")
 	if err != nil {
 		Logger.Errorf("构建获取待确认请求参数失败，错误： %v", err)
 		return &Model.ConfirmationResult{

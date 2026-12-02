@@ -230,7 +230,7 @@ func TestPutList(accountIndex int) {
 		return
 	}
 
-	items, err := client.GetInventory(Constants.TeamFortress2, Constants.TeamFortress2Catetory, Dao.WithTradable(1), Dao.WithMarketable(1), nil)
+	items, err := client.GetInventory(Constants.TeamFortress2, Constants.TeamFortress2Catetory, Dao.WithTradable(1), Dao.WithMarketable(1))
 	if err != nil {
 		Logger.Error(err)
 		return
