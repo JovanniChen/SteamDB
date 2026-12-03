@@ -2,6 +2,32 @@ package Dao
 
 import "testing"
 
+func TestExtractRedirectURLReturnsExternalFormAction(t *testing.T) {
+	want := "https://openapi.alipay.com/gateway.do?app_id=123&biz_content=%7B%22total_amount%22%3A%2230.00%22%7D"
+	html := `<form id="externalForm" name="externalForm" action="https://openapi.alipay.com/gateway.do?app_id=123&amp;biz_content=%7B%22total_amount%22%3A%2230.00%22%7D" method="GET"></form>`
+
+	got, err := ExtractRedirectURL(html)
+	if err != nil {
+		t.Fatalf("ExtractRedirectURL returned error: %v", err)
+	}
+	if got != want {
+		t.Fatalf("ExtractRedirectURL() = %q, want %q", got, want)
+	}
+}
+
+func TestExtractRedirectURLKeepsSmart2PayRelativeAction(t *testing.T) {
+	want := "AlipayPlus/Payment?token=abc"
+	html := `<form action="AlipayPlus/Payment?token=abc"></form>`
+
+	got, err := ExtractRedirectURL(html)
+	if err != nil {
+		t.Fatalf("ExtractRedirectURL returned error: %v", err)
+	}
+	if got != want {
+		t.Fatalf("ExtractRedirectURL() = %q, want %q", got, want)
+	}
+}
+
 func TestParsePriceString(t *testing.T) {
 	tests := []struct {
 		name  string

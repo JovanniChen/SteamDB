@@ -1,0 +1,106 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"> 
+<html> 
+<head> 
+	<title>外部支付方式跳转</title> 
+	<link href="https://checkout.steampowered.com/public/shared/css/shared_global.css?v=xMX99mZjDg96&amp;l=schinese&amp;_cdn=fastly" rel="stylesheet" type="text/css" integrity="sha384-Owh9C3/5FZmhR+Xg/YvTmCyR/9p34NbStUtjEnO2RnzAAg01XJ5UmnzZWxpeiI9Y" crossorigin="anonymous">
+<link href="https://checkout.steampowered.com/public/css/styles_storev5.css?v=umU9SsA7d5kq&amp;l=schinese&amp;_cdn=fastly" rel="stylesheet" type="text/css" integrity="sha384-V+WKOckjI19qR7sMWiuP3Sxyfi5oLUHGndWCiJtGJp7rnB5QMhFLw3/yhc8gzd8g" crossorigin="anonymous">
+<!--[if lte IE 6]> <link href="https://checkout.steampowered.com/public/css/styles_storev5_ie6.css?v=1pJnSoDJLc-Z&amp;l=schinese&amp;_cdn=fastly" rel="stylesheet" type="text/css" integrity="sha384-i53ZfG1W+k+Z2IT6k84heIw/1bJ5v5/OHtM8EnKJW7PteXC2kd5fbrPkmD3B9Ouc" crossorigin="anonymous">
+ <![endif]-->
+<!--[if lte IE 7]> <style type="text/css"> .iepopupfix{ display: block; } </style> <![endif]-->
+	<link href="https://checkout.steampowered.com/public/css/styles_cartv5.css?v=clSHGabCpyrX&amp;l=schinese&amp;_cdn=fastly" rel="stylesheet" type="text/css" integrity="sha384-mUQwVxASE63/tCSd0WOQtWsXTDIKDO6tdBvw43FeV0TK0fHkag4gSIx78qPmdQdJ" crossorigin="anonymous">
+	<script type="text/javascript" src="https://checkout.steampowered.com/public/shared/javascript/jquery-1.8.3.min.js?v=NXam5zydzNu8&amp;l=schinese&amp;_cdn=fastly" integrity="sha384-lifoBlbdwizTl3Yoe612uhI3AcOam/QtWkozF7SuiACaf5UJl5reOYu4MigVxrCH" crossorigin="anonymous"></script>
+<script type="text/javascript">$J = jQuery.noConflict();</script><script type="text/javascript">VALVE_PUBLIC_PATH = "https:\/\/store.fastly.steamstatic.com\/public\/";</script><script type="text/javascript" src="https://checkout.steampowered.com/public/shared/javascript/tooltip.js?v=a9q1REOJMDBo&amp;l=schinese&amp;_cdn=fastly" integrity="sha384-FG9m3Ud0MdPbs4x8SSKgsu8R1kOy//qRO0EfxiVEGYagiRDQAeBTZnzVaNSA+VfY" crossorigin="anonymous"></script>
+
+<script type="text/javascript" src="https://checkout.steampowered.com/public/shared/javascript/shared_global.js?v=Q7eBl4fr0PPf&amp;l=schinese&amp;_cdn=fastly" integrity="sha384-1UJoMeL82SKQLMe7ZnTlK1CCbQXnNvSuE3HO25J+UHREOIRuODetca8WRRJlmoDz" crossorigin="anonymous"></script>
+
+<script type="text/javascript" src="https://checkout.steampowered.com/public/shared/javascript/auth_refresh.js?v=3QFYGDZClXNM&amp;l=schinese&amp;_cdn=fastly" integrity="sha384-Xk/grjZybvsyP+rEROAJcwExqXKE3Zpjifa5HAn2icpoKqAwZwzfq1cYkSETBOal" crossorigin="anonymous"></script>
+
+<script type="text/javascript" src="https://checkout.steampowered.com/public/javascript/main.js?v=LgkQ0VVv4Elz&amp;l=schinese&amp;_cdn=fastly" integrity="sha384-RJQd5Bv2Y4ranjcb4pkFay7LsxTU857p2kEQlnwGv8dYVo3EuOUiHJlvg85wkwho" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+	var __PrototypePreserve=[];
+	__PrototypePreserve[0] = Array.from;
+	__PrototypePreserve[1] = Array.prototype.filter;
+	__PrototypePreserve[2] = Array.prototype.flatMap;
+	__PrototypePreserve[3] = Array.prototype.find;
+	__PrototypePreserve[4] = Array.prototype.some;
+	__PrototypePreserve[5] = Function.prototype.bind;
+	__PrototypePreserve[6] = HTMLElement.prototype.scrollTo;
+</script>
+<script type="text/javascript" src="https://checkout.steampowered.com/public/javascript/prototype-1.7.js?v=npJElBnrEO6W&amp;l=schinese&amp;_cdn=fastly" integrity="sha384-YAoVVYkeHRpvvpvjRNZKi3AQxIO+hBZtpxGVOlZ4znfcRalb6uUpKX7XvCg9FgiS" crossorigin="anonymous"></script>
+<script type="text/javascript">
+	Array.from = __PrototypePreserve[0] || Array.from;
+	Array.prototype.filter = __PrototypePreserve[1] || Array.prototype.filter;
+	Array.prototype.flatMap = __PrototypePreserve[2] || Array.prototype.flatMap;
+	Array.prototype.find = __PrototypePreserve[3] || Array.prototype.find;
+	Array.prototype.some = __PrototypePreserve[4] || Array.prototype.some;
+	Function.prototype.bind = __PrototypePreserve[5] || Function.prototype.bind;
+	HTMLElement.prototype.scrollTo = __PrototypePreserve[6] || HTMLElement.prototype.scrollTo;
+</script>
+<script type="text/javascript">
+	var __ScriptaculousPreserve=[];
+	__ScriptaculousPreserve[0] = Array.from;
+	__ScriptaculousPreserve[1] = Function.prototype.bind;
+	__ScriptaculousPreserve[2] = HTMLElement.prototype.scrollTo;
+</script>
+<script type="text/javascript" src="https://checkout.steampowered.com/public/javascript/scriptaculous/_combined.js?v=lz_99vci25ux&amp;l=schinese&amp;_cdn=fastly&amp;load=effects,controls,slider" integrity="sha384-ypv8apRisCy5MbfVW/xJQC0n6ooV6krjmoShQQ8SJNZ3Q5Z+m92YpP2BXkzevTqz" crossorigin="anonymous"></script>
+<script type="text/javascript">
+	Array.from = __ScriptaculousPreserve[0] || Array.from;
+	Function.prototype.bind = __ScriptaculousPreserve[1] || Function.prototype.bind;
+	HTMLElement.prototype.scrollTo = __ScriptaculousPreserve[2] || HTMLElement.prototype.scrollTo;
+delete String['__parseStyleElement'];  Prototype.Browser.WebKit = true;</script>
+<script type="text/javascript">Object.seal && [ Object, Array, String, Number ].map( function( builtin ) { Object.seal( builtin.prototype ); } );</script>
+		<script type="text/javascript">
+			document.addEventListener('DOMContentLoaded', function(event) {
+				$J.data( document, 'x_readytime', new Date().getTime() );
+				$J.data( document, 'x_oldref', GetNavCookie() );
+				SetupTooltips( { tooltipCSSClass: 'store_tooltip'  } );
+		});
+		</script>	<script language="javascript">
+		function OnSubmitForm()
+		{
+			$('externalForm').submit();
+		}
+	</script>
+</head> 
+<body onLoad="OnSubmitForm();"> 
+ <div id="main">
+	<div style="adisplay:none">
+		<form id="externalForm" name="externalForm" action="https://openapi.alipay.com/gateway.do?app_auth_token=202503BBa4002056778f479a822a8d986533fX36&amp;app_id=2021002182675086&amp;biz_content=%7B%22extend_params%22%3A%7B%22alipayPlusFeeAmount%22%3A%220.40%22%2C%22chargeModeAlipayPlus%22%3A%22APPOINT_CHARGE_AMOUNT%22%2C%22check_pms%22%3A%22T%22%2C%22check_trade_info%22%3A%22F%22%2C%22clearingInstId%22%3A%22BOCHK00288CNY%22%2C%22external_merchant_industry%22%3A%225816%22%2C%22external_site_id%22%3A%22A111269200000000%22%2C%22org_pid%22%3A%222088841283550363%22%2C%22settle_amount%22%3A%2230.00%22%7D%2C%22merchant_order_no%22%3A%224482981261111%22%2C%22out_trade_no%22%3A%222026120319074101000060017577548%22%2C%22product_code%22%3A%22NEW_OVERSEAS_SELLER%22%2C%22settle_currency%22%3A%22CNY%22%2C%22sub_merchant%22%3A%7B%22category_id%22%3A%225816%22%2C%22merchant_country%22%3A%22US%22%2C%22merchant_eng_name%22%3A%22VALVE%20CORPORATION%22%2C%22merchant_id%22%3A%22Nuvei_Valve%22%2C%22merchant_name%22%3A%22VALVE%20CORPORATION%22%2C%22merchant_type%22%3A%22merchant%22%7D%2C%22subject%22%3A%22Steampowered.com%22%2C%22timeout_express%22%3A%2210m%22%2C%22total_amount%22%3A%2230.00%22%2C%22trans_currency%22%3A%22CNY%22%7D&amp;charset=UTF-8&amp;method=alipay.trade.page.pay&amp;return_url=https%3A%2F%2Fkongdp.nuvei.com%2Fapm%2Falipayplus%2Fv1%2FconsumerReturn%2FEBB30F45FEADBEF619FA229F531C2AFC&amp;sign=Fq%2FsIQ2k7AWtkbsHfwbofm5ckYoAvuIAMnpHyBOcONGs8KlFuUSqsnnrFgqs4OyoCe9iA8ICNk93A%2FwSuRyRzfcjCglZaHMNzYXJtlGeyd%2Fy58aVBDBIB97sxMUIbB9iUcb5SD4bJTxwtXmw44mHlt6wNkszgwXoEdd5geQEAqcO4dsHUCbd2mTiXtW1ApZ2g3LqCJZQgRQ2XQZbXTCz6i7x6oxIDsJjUNff%2BPLpcrHj2ixOFFr7lWD3xFbXZUnk8tbBFgD8NBYjjiFxFXjEG40%2B6%2F46od8K81SxsZ8Ij%2BdVsPxjnOvWKk7lfDoJuLJSni2ZoxbhovuLzIyaWO%2BXxA%3D%3D&amp;sign_type=RSA2&amp;timestamp=2026-12-03%2017%3A29%3A53&amp;version=1.0" method="GET">
+		<input type="hidden" name="app_auth_token" value="202503BBa4002056778f479a822a8d986533fX36" />
+				<input type="hidden" name="app_id" value="2021002182675086" />
+				<input type="hidden" name="biz_content" value="{&quot;extend_params&quot;:{&quot;alipayPlusFeeAmount&quot;:&quot;0.40&quot;,&quot;chargeModeAlipayPlus&quot;:&quot;APPOINT_CHARGE_AMOUNT&quot;,&quot;check_pms&quot;:&quot;T&quot;,&quot;check_trade_info&quot;:&quot;F&quot;,&quot;clearingInstId&quot;:&quot;BOCHK00288CNY&quot;,&quot;external_merchant_industry&quot;:&quot;5816&quot;,&quot;external_site_id&quot;:&quot;A111269200000000&quot;,&quot;org_pid&quot;:&quot;2088841283550363&quot;,&quot;settle_amount&quot;:&quot;30.00&quot;},&quot;merchant_order_no&quot;:&quot;4482981261111&quot;,&quot;out_trade_no&quot;:&quot;2026120319074101000060017577548&quot;,&quot;product_code&quot;:&quot;NEW_OVERSEAS_SELLER&quot;,&quot;settle_currency&quot;:&quot;CNY&quot;,&quot;sub_merchant&quot;:{&quot;category_id&quot;:&quot;5816&quot;,&quot;merchant_country&quot;:&quot;US&quot;,&quot;merchant_eng_name&quot;:&quot;VALVE CORPORATION&quot;,&quot;merchant_id&quot;:&quot;Nuvei_Valve&quot;,&quot;merchant_name&quot;:&quot;VALVE CORPORATION&quot;,&quot;merchant_type&quot;:&quot;merchant&quot;},&quot;subject&quot;:&quot;Steampowered.com&quot;,&quot;timeout_express&quot;:&quot;10m&quot;,&quot;total_amount&quot;:&quot;30.00&quot;,&quot;trans_currency&quot;:&quot;CNY&quot;}" />
+				<input type="hidden" name="charset" value="UTF-8" />
+				<input type="hidden" name="method" value="alipay.trade.page.pay" />
+				<input type="hidden" name="return_url" value="https://kongdp.nuvei.com/apm/alipayplus/v1/consumerReturn/EBB30F45FEADBEF619FA229F531C2AFC" />
+				<input type="hidden" name="sign" value="Fq/sIQ2k7AWtkbsHfwbofm5ckYoAvuIAMnpHyBOcONGs8KlFuUSqsnnrFgqs4OyoCe9iA8ICNk93A/wSuRyRzfcjCglZaHMNzYXJtlGeyd/y58aVBDBIB97sxMUIbB9iUcb5SD4bJTxwtXmw44mHlt6wNkszgwXoEdd5geQEAqcO4dsHUCbd2mTiXtW1ApZ2g3LqCJZQgRQ2XQZbXTCz6i7x6oxIDsJjUNff+PLpcrHj2ixOFFr7lWD3xFbXZUnk8tbBFgD8NBYjjiFxFXjEG40+6/46od8K81SxsZ8Ij+dVsPxjnOvWKk7lfDoJuLJSni2ZoxbhovuLzIyaWO+XxA==" />
+				<input type="hidden" name="sign_type" value="RSA2" />
+				<input type="hidden" name="timestamp" value="2026-12-03 17:29:53" />
+				<input type="hidden" name="version" value="1.0" />
+				</form>
+	</div>	
+	<div id="main_content">
+		<div id="external_landing_header">
+			<div class="content">
+				<div id="external_landing_header_logo">
+					<span id="logo_holder">
+						<img src="https://checkout.steampowered.com/public/images/v6/globalheader_logo.png" height="44" alt="Steam">					</span>
+				</div>
+			</div>
+		</div>
+		
+		<div class="external_landing_content">
+			<div class="block">
+				<div class="block_content block_content_inner" id="external_landing_notice"> 
+					您正跳转至外部网站以完成支付授权。<br><br> 
+					<a href="javascript:OnSubmitForm();">如果没有任何响应，请单击此处。</a><br> 
+				</div> 
+			</div>
+		</div>
+	</div>
+</div>
+ 
+ 
+</body> 
+</html> 
+

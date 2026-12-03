@@ -895,57 +895,15 @@ func (d *Dao) AccessCheckoutURL(transactionID string) (string, error) {
 		return "", err
 	}
 
-	// 解析HTML表单
-	formData, err := ParsePaymentForm(string(body))
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("获取外部支付链接失败，HTTP状态码: %d", resp.StatusCode)
+	}
+
+	redirectURL, err := ExtractRedirectURL(string(body))
 	if err != nil {
 		return "", err
 	}
-
-	paramsForPayLink := Param.Params{}
-
-	for key, value := range formData.Fields {
-		fmt.Printf("  %s: %s\n", key, value)
-		paramsForPayLink.SetString(key, value)
-	}
-
-	paslice := []string{"MerchantID", "MerchantTransactionID", "Amount", "Currency", "ReturnURL", "MethodID", "Country", "CustomerEmail", "CustomerName", "SkipHPP", "Articles", "Description", "SkinID", "Hash"}
-	reqForPayLink, err := d.NewRequest(http.MethodPost, formData.Action, strings.NewReader(paramsForPayLink.EncodeBy(paslice)))
-
-	if err != nil {
-		return "", err
-	}
-
-	respForPayLink, err := d.RetryRequest(Constants.Tries, reqForPayLink)
-	if err != nil {
-		return "", err
-	}
-	defer respForPayLink.Body.Close()
-
-	// 检查响应是否被 gzip 压缩
-	var reader io.Reader = respForPayLink.Body
-	if respForPayLink.Header.Get("Content-Encoding") == "gzip" {
-		gzipReader, err := gzip.NewReader(respForPayLink.Body)
-		if err != nil {
-			return "", err
-		}
-		defer gzipReader.Close()
-		reader = gzipReader
-	}
-
-	bodyForPayLink, err := io.ReadAll(reader)
-	if err != nil {
-		return "", err
-	}
-
-	redirectURL, err := ExtractRedirectURL(string(bodyForPayLink))
-	if err != nil {
-		return "", err
-	}
-	if redirectURL == "" {
-		return "", errors.New("未找到重定向URL")
-	}
-
-	return "https://globalep1.smart2pay.com/" + redirectURL, nil
+	return redirectURL, nil
 }
 
 // ExtractRedirectURL 从HTML中提取重定向URL
@@ -963,16 +921,25 @@ func ExtractRedirectURL(htmlContent string) (string, error) {
 			return
 		}
 
-		// 查找 <a> 标签
+		// 新版结账响应通过 externalForm 的 action 直接提供完整支付链接。
 		if n.Type == html.ElementNode && n.Data == "form" {
+			formID := ""
+			action := ""
 			for _, attr := range n.Attr {
-				if attr.Key == "action" {
-					// 检查链接是否是有效的URL
-					if strings.HasPrefix(attr.Val, "AlipayPlus/Payment") {
-						redirectURL = attr.Val
-						return
-					}
+				if attr.Key == "id" {
+					formID = attr.Val
+				} else if attr.Key == "action" {
+					action = attr.Val
 				}
+			}
+			if formID == "externalForm" && action != "" {
+				redirectURL = action
+				return
+			}
+			// 兼容 TestGetPayLinkAgain 的 Smart2Pay 响应。
+			if strings.HasPrefix(action, "AlipayPlus/Payment") {
+				redirectURL = action
+				return
 			}
 		}
 
