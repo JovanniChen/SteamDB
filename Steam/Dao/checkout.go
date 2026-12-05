@@ -1347,18 +1347,29 @@ func (d *Dao) AddFundsSubmit(amount int) (string, error) {
 		return "", fmt.Errorf("InitAddFundsTransaction error: %w", err)
 	}
 
-	rs, err := d.GetAddFundFinalPrice(transId, cart, microtxn)
+	_, err = d.GetAddFundFinalPrice(transId, cart, microtxn)
 	if err != nil {
 		return "", fmt.Errorf("GetAddFundFinalPrice error: %w", err)
 	}
-	fmt.Println("rs:", rs)
-	payLink, err := d.AccessCheckoutURL(transId)
-	if err != nil {
-		return "", fmt.Errorf("AccessCheckoutURL error: %w", err)
-	}
-	fmt.Println(payLink)
 
-	return payLink, nil
+	// deadline := time.Now().Add(62 * time.Minute)
+	// for remaining := time.Until(deadline); remaining > 0; remaining = time.Until(deadline) {
+	// 	seconds := int((remaining + time.Second - 1) / time.Second)
+	// 	fmt.Printf("\r等待获取支付链接，剩余 %02d:%02d", seconds/60, seconds%60)
+	// 	if remaining > time.Second {
+	// 		remaining = time.Second
+	// 	}
+	// 	time.Sleep(remaining)
+	// }
+	// fmt.Print("\r等待获取支付链接，剩余 00:00\n")
+
+	// payLink, err := d.AccessCheckoutURL(transId)
+	// if err != nil {
+	// 	return "", fmt.Errorf("AccessCheckoutURL error: %w", err)
+	// }
+	// fmt.Println(payLink)
+
+	return transId, nil
 }
 
 func (d *Dao) AddFundsSubmitWithCountry(amount int, country string) (string, error) {
